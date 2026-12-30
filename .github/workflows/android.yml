@@ -1,6 +1,6 @@
 name: Build ADBCommander APK
 on:
-  workflow_dispatch:  # 允许在网页上手动点击按钮触发构建
+  workflow_dispatch:
 
 jobs:
   build:
@@ -15,17 +15,21 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # 关键：删掉原有的 android-actions/setup-android@v3 步骤
+      # 改用一行命令确认 runner 预装的 sdkmanager 可用并接受协议
+      - name: Verify preinstalled Android SDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --version
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug  # 标准构建命令
+        run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ADBCommander-debug-apk
-          path: app/build/outputs/apk/debug/*.apk  # 通常的APK输出路径
+          path: app/build/outputs/apk/debug/*.apk
